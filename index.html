@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>추천 코드 게시판</title><meta name="description" content="AI 앱 추천 코드를 모아둔 게시판. 남은 수량을 보고 사용을 누르면 초대 링크가 열려요.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;600;800&display=swap">
+<style>:root{color-scheme:light dark;--bg:light-dark(#0c7c78,#06302f);--on:#fff;--paper:light-dark(#fff,#123f3e);--ink:light-dark(#10292a,#eefaf8);--soft:light-dark(#50696a,#a9c9c6);--line:light-dark(#b9cfcd,#3d6d6a);--hot:#ffd23c;--hotink:#1d2a14;--deep:light-dark(#075855,#021d1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 "Gothic A1",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,.num{font-family:"Do Hyeon","Gothic A1",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:6px;padding:0 14px;font-weight:600;cursor:pointer;background:var(--deep);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--hot);color:var(--hotink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header.wrap{padding-top:28px;display:grid;gap:14px}
+h1{font-size:clamp(32px,7vw,48px)}
+.sum{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+.sum .num{font-size:30px;color:var(--hot);margin-right:4px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:20px;padding-bottom:110px;align-items:start}
+#msg{padding-bottom:20px}
+.card{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--deep);padding:16px 0 4px;position:relative}
+.card>*{margin-inline:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h2{font-size:30px}.top small{display:block;font-size:15px;line-height:1.35;font-weight:600}
+.top>div{flex:1}
+.ic{flex:none;width:48px;height:48px;border-radius:12px;background:var(--deep) center/cover no-repeat;color:var(--hot);display:grid;place-items:center;font:400 27px/1 "Do Hyeon","Gothic A1",sans-serif}
+.code{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block:12px}
+.code b{font-size:22px;line-height:1.25;font-weight:800;overflow-wrap:anywhere;user-select:all}
+.code button{flex:none}
+.cnt{display:flex;align-items:center;min-height:44px;margin-bottom:10px;gap:6px;flex-wrap:wrap}.cnt .num{font-size:40px}
+.cnt time{margin-left:auto;font-size:13px;color:var(--soft)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block:8px 14px}
+.card.out{background:light-dark(#a9bbba,#0a2625);color:light-dark(#3b5150,#93aeac);box-shadow:none}
+.card.out .ic{filter:grayscale(1);opacity:.55}.card.out .code b{text-decoration:line-through}
+.card.out .note{background:light-dark(#98acab,#12302f);color:inherit}.card.out time{color:inherit}
+.card.out .cnt .num.txt{background:light-dark(#3b5150,#3d5553)}.card.out .edit{color:inherit}
+.card.out .fill{background:var(--hot);color:var(--hotink)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:#10292a;color:#fff;border-radius:8px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:12px;z-index:9;box-shadow:0 0 0 2px var(--hot)}
+#toast span{white-space:pre-line}
+#list{padding-top:4px}
+#how{background:#fff;color:#10292a;border-radius:10px;padding:16px}
+#how h2{font-size:26px;margin-bottom:12px}
+#how ol{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 20px}
+#how li{counter-increment:n;display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center;align-content:start}
+#how li::before{content:counter(n);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--hot);color:var(--hotink);display:grid;place-items:center;font:400 24px/1 "Do Hyeon","Gothic A1",sans-serif}
+#how b{font-size:18px;font-weight:800;line-height:1.3}#how span{line-height:1.4}
+#asof{margin:0;font-size:14px}
+.note{margin-block:0 12px;padding:10px 12px;border-radius:6px;background:light-dark(#fff1b8,#4a4312);color:light-dark(#1d2a14,#fff6cf);font-weight:600;line-height:1.45}
+.note b{color:light-dark(#c4160f,#ffb08f);font-size:1.3em;font-weight:800;line-height:1.2;white-space:nowrap}.card.out .note b{color:inherit}
+.cnt .num.txt{font:800 17px/1 "Gothic A1",system-ui,sans-serif;background:var(--deep);color:#fff;border-radius:99px;padding:9px 14px}
+.go{display:flex;align-items:center;justify-content:center;min-height:44px;margin-bottom:12px;border-radius:6px;background:var(--hot);color:var(--hotink);font-weight:600;text-decoration:none}
+.btns{margin-block:4px 12px}.btns button{font-size:17px;min-height:50px}
+.use{background:var(--hot);color:var(--hotink)}.go{min-height:52px;font-size:17px;font-weight:800}
+.mine{margin-block:0 10px;font-weight:600}.top{padding-top:2px}header.wrap{padding-bottom:20px}
+.card.out .fill{background:var(--deep);color:#fff}.card.out.has{background:var(--paper);color:var(--ink)}
+@supports not (color:light-dark(red,blue)){:root{--bg:#0c7c78;--paper:#fff;--ink:#10292a;--soft:#50696a;--line:#b9cfcd;--deep:#075855}.card.out{background:#a9bbba;color:#3b5150}.card.out .note{background:#98acab}.card.out .cnt .num.txt{background:#3b5150}.note{background:#fff1b8;color:#1d2a14}.note b{color:#c4160f}}</style></head><body>
+<header class="wrap"><h1>추천 코드 게시판</h1>
+<div class="sum"><span><b class="num" id="sLeft">0</b>곳 사용 가능</span><span><b class="num" id="sOut">0</b>곳 소진</span></div>
+<section id="how"><h2>이용 방법</h2><ol>
+<li><b>앱 고르기</b><span>회색 카드는 소진됐어요. 메인·서브는 하나만 쓰면 돼요</span></li>
+<li><b>사용 누르기</b><span>누르면 남은 수량이 1개 줄고 초대 링크가 나와요</span></li>
+<li><b>초대 링크로 가입하기</b><span>코드가 있으면 복사해서 가입 화면이나 설정에 넣어요</span></li>
+<li><b>안 쓰면 반납 누르기</b><span>가입하지 않았다면 다른 사람이 쓰게 돌려주세요</span></li>
+</ol></section></header>
+<p class="wrap" id="msg" role="status">코드를 불러오는 중이에요.</p><main class="wrap" id="list"></main>
+<div id="toast" role="status" hidden><span></span></div>
+<script>
+{
+const $=i=>document.getElementById(i),cards=new Map(),busy=new Set();let rows=[],tt,seq=0,mem={};
+try{mem=JSON.parse(localStorage.getItem('used')||'{}')||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem('used',JSON.stringify(mem))}catch(e){}};
+const API='https://script.google.com/macros/s/AKfycbw-ADyMS-LR1a_wlC-SlpkYpV7-iAeC0_Mtzhq-Cbxdpu_bF-YySgDhb6tibTx58TEkgA/exec';
+const call=async(f,...a)=>{const r=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({f,a})});if(!r.ok)throw 0;const d=await r.json();if(d.error)throw 0;return d};
+function toast(t){clearTimeout(tt);$('toast').firstChild.textContent=t;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,4500)}
+async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();try{ok=document.execCommand('copy')}catch(_){}x.remove()}toast(ok?'복사했어요.':'복사가 막혔어요. 코드를 길게 눌러 복사해 주세요.')}
+async function act(key,back){if(busy.has(key))return;busy.add(key);seq++;paint();
+ try{const r=back?await call('returnCode',key,mem[key]):await call('useCode',key);
+  if(r.ok){if(back)delete mem[key];else mem[key]=r.token;keep();toast(back?'반납했어요. 고마워요!':'사용으로 표시했어요. 이제 초대 링크를 열어 가입하세요.')}
+  else{if(back&&r.gone){delete mem[key];keep()}toast(r.msg)}
+  if(r.rows)rows=r.rows}
+ catch(e){toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}
+ seq++;busy.delete(key);paint()}
+function make(key){const el=document.createElement('article');el.className='card';
+ el.innerHTML='<div class="top"><span class="ic" aria-hidden="true"></span><div><h2></h2><small></small></div></div><div class="code"><b></b><button class="cp">복사</button></div><p class="note"></p><div class="cnt"><span class="num"></span><span class="of"></span></div><p class="mine">내가 사용 중이에요</p><a class="go" target="_blank" rel="noopener">초대 링크 열기</a><div class="btns"><button class="use">사용</button><button class="fill">반납</button></div>';
+ const q=s=>el.querySelector(s);q('.use').onclick=()=>act(key,false);q('.fill').onclick=()=>act(key,true);
+ q('.cp').onclick=()=>copy(rows.find(r=>r.key===key).code);return el}
+function paint(){let on=0,out=0;const seen=new Set();
+ rows.forEach((r,i)=>{seen.add(r.key);let el=cards.get(r.key);if(!el){el=make(r.key);cards.set(r.key,el)}
+  if($('list').children[i]!==el)$('list').insertBefore(el,$('list').children[i]||null);
+  const q=s=>el.querySelector(s),z=r.left===0,has=!!mem[r.key],b=busy.has(r.key);z?out++:on++;
+  el.classList.toggle('out',z&&!has);
+  q('.ic').textContent=r.app.slice(0,1);q('h2').textContent=r.app;q('small').textContent=r.kind;
+  q('.code b').textContent=r.code||'링크로 가입';q('.cp').hidden=!r.code||(z&&!has);
+  q('.note').hidden=!r.note;q('.note').replaceChildren(...r.note.split(/(\d[\d,]*\s?(?:억|만|천)?\s?(?:개|번|회|%|원)|한 번)/).map((x,j)=>{if(j%2===0)return x;const e=document.createElement('b');e.textContent=x;return e}));
+  q('.num').textContent=r.left===null?'무제한':z?'소진':r.left;q('.num').classList.toggle('txt',!r.left);q('.of').textContent=r.left?'개 남음':'';
+  q('.mine').hidden=!has;const a=q('.go'),ok=/^https:\/\//.test(r.link);a.hidden=!ok||!has;if(ok)a.href=r.link;
+  q('.use').disabled=b||has||z;q('.use').textContent=b&&!has?'처리 중':'사용';q('.fill').disabled=b||!has});
+ for(const[k,el]of cards)if(!seen.has(k)){el.remove();cards.delete(k)}
+ $('sLeft').textContent=on;$('sOut').textContent=out;$('msg').hidden=rows.length>0;if(!rows.length)$('msg').textContent='지금 올라온 코드가 없어요.'}
+let polling=false;
+async function poll(){if(document.hidden||busy.size||polling)return;polling=true;const s=seq;try{const r=await call('getRows');if(s===seq){rows=r;paint()}}catch(e){if(!rows.length)$('msg').textContent='코드를 불러오지 못했어요. 페이지를 새로 열어 주세요.'}polling=false}
+poll();setInterval(poll,8000);document.addEventListener('visibilitychange',poll);
+}
+</script></body></html>
